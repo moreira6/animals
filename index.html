@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Draw the Animal!</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+  background: #f3f7f5;
+  color: #35445b;
+}
+
+header {
+  background: #ffffff;
+  padding: 18px;
+  text-align: center;
+  border-bottom: 3px solid #e5eee9;
+}
+
+header h1 {
+  margin: 0;
+  color: #398b75;
+  font-size: 32px;
+}
+
+header p {
+  margin: 7px 0 0;
+  color: #718096;
+}
+
+.container {
+  max-width: 1150px;
+  margin: auto;
+  padding: 20px;
+}
+
+.top-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.progress {
+  background: white;
+  padding: 12px 18px;
+  border-radius: 15px;
+  font-weight: bold;
+}
+
+.stars {
+  color: #f5ae35;
+  font-size: 20px;
+}
+
+.challenge {
+  background: white;
+  border-radius: 20px;
+  padding: 22px;
+  text-align: center;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px #00000008;
+}
+
+.challenge h2 {
+  font-size: clamp(30px, 5vw, 46px);
+  color: #368b74;
+  margin: 5px 0;
+}
+
+.challenge p {
+  font-size: 19px;
+  margin: 8px;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 18px;
+}
+
+.tools {
+  background: white;
+  border-radius: 18px;
+  padding: 18px;
+  height: fit-content;
+}
+
+.tools h3 {
+  margin-top: 0;
+  font-size: 17px;
+}
+
+.colors {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.color {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 0 0 1px #ddd;
+  cursor: pointer;
+}
+
+.color.active {
+  outline: 3px solid #465f77;
+}
+
+.tool-btn {
+  width: 100%;
+  padding: 11px;
+  margin-bottom: 9px;
+  border: none;
+  border-radius: 10px;
+  background: #edf4f1;
+  color: #35445b;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.tool-btn.active {
+  background: #d0eee2;
+  outline: 2px solid #58a98c;
+}
+
+.tool-btn:hover {
+  filter: brightness(.96);
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: #398b75;
+}
+
+.drawing-area {
+  background: white;
+  padding: 15px;
+  border-radius: 18px;
+  box-shadow: 0 3px 12px #00000008;
+}
+
+.canvas-wrapper {
+  width: 100%;
+  height: 480px;
+  border: 3px dashed #cbdcd3;
+  border-radius: 13px;
+  overflow: hidden;
+  background-color: white;
+  background-image: radial-gradient(#e6eee9 1px, transparent 1px);
+  background-size: 20px 20px;
+  touch-action: none;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.canvas-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.action {
+  flex: 1;
+  border: none;
+  padding: 15px 10px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.clear {
+  background: #fff0e8;
+  color: #c36b45;
+}
+
+.finish {
+  background: #398b75;
+  color: white;
+}
+
+.action:hover {
+  filter: brightness(.95);
+}
+
+.message {
+  display: none;
+  background: #e4f6ec;
+  color: #32825e;
+  padding: 18px;
+  text-align: center;
+  border-radius: 15px;
+  margin-top: 15px;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+@media(max-width: 700px) {
+  .content {
+    grid-template-columns: 1fr;
+  }
+
+  .tools {
+    order: 2;
+  }
+
+  .drawing-area {
+    order: 1;
+  }
+
+  .canvas-wrapper {
+    height: 360px;
+  }
+
+  .colors {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}
+
+.final-screen {
+  display: none;
+  text-align: center;
+  background: white;
+  padding: 45px 20px;
+  border-radius: 20px;
+}
+
+.final-screen h2 {
+  color: #398b75;
+  font-size: 35px;
+}
+
+.final-screen .big-stars {
+  font-size: 50px;
+  color: #f5ae35;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🐾 DRAW THE ANIMAL!</h1>
+  <p>Let's learn English and draw together!</p>
+</header>
+
+<div class="container">
+
+  <div class="top-info">
+    <div class="progress" id="progress">
+      Animal 1 of 12
+    </div>
+
+    <div class="progress">
+      ⭐ Stars: <span class="stars" id="stars">0</span>
+    </div>
+  </div>
+
+  <div id="game">
+
+    <div class="challenge">
+      <p>🎨 YOUR CHALLENGE IS:</p>
+      <h2 id="animalName">DRAW A CAT!</h2>
+      <p id="translation">Gato 🐱</p>
+      <button class="tool-btn" style="width:auto;padding:10px 18px"
+        onclick="speak()">🔊 LISTEN</button>
+    </div>
+
+    <div class="content">
+
+      <aside class="tools">
+
+        <h3>🎨 COLORS</h3>
+
+        <div class="colors" id="colors"></div>
+
+        <h3>🖌️ BRUSH SIZE</h3>
+        <input type="range" id="brushSize"
+          min="2" max="30" value="7">
+
+        <br><br>
+
+        <h3>TOOLS</h3>
+
+        <button class="tool-btn active" id="brush"
+          onclick="setTool('brush')">
+          🖌️ Brush
+        </button>
+
+        <button class="tool-btn" id="eraser"
+          onclick="setTool('eraser')">
+          🧽 Eraser
+        </button>
+
+        <button class="tool-btn" onclick="clearCanvas()">
+          🗑️ Clear drawing
+        </button>
+
+      </aside>
+
+      <main class="drawing-area">
+
+        <div class="canvas-wrapper">
+          <canvas id="canvas"></canvas>
+        </div>
+
+        <div class="canvas-buttons">
+          <button class="action clear"
+            onclick="clearCanvas()">
+            🗑️ CLEAR
+          </button>
+
+          <button class="action finish"
+            onclick="finishDrawing()">
+            ⭐ FINISHED!
+          </button>
+        </div>
+
+      </main>
+
+    </div>
+
+    <div class="message" id="message">
+      Great job! ⭐
+    </div>
+
+  </div>
+
+  <div class="final-screen" id="finalScreen">
+    <div class="big-stars">⭐⭐⭐⭐⭐</div>
+    <h2>AMAZING JOB!</h2>
+    <p>You completed all the animals!</p>
+    <h3>Congratulations, little artist! 🎨</h3>
+    <p id="finalStars"></p>
+    <button class="action finish"
+      onclick="restartGame()">
+      🔄 PLAY AGAIN
+    </button>
+  </div>
+
+</div>
+
+<script>
+
+const animals = [
+  {name:"CAT", pt:"Gato 🐱"},
+  {name:"DOG", pt:"Cachorro 🐶"},
+  {name:"PARROT", pt:"Papagaio 🦜"},
+  {name:"LION", pt:"Leão 🦁"},
+  {name:"ELEPHANT", pt:"Elefante 🐘"},
+  {name:"MONKEY", pt:"Macaco 🐵"},
+  {name:"FISH", pt:"Peixe 🐟"},
+  {name:"TURTLE", pt:"Tartaruga 🐢"},
+  {name:"RABBIT", pt:"Coelho 🐰"},
+  {name:"BUTTERFLY", pt:"Borboleta 🦋"},
+  {name:"GIRAFFE", pt:"Girafa 🦒"},
+  {name:"ZEBRA", pt:"Zebra 🦓"}
+];
+
+const palette = [
+  "#000000", "#ffffff", "#ff3333",
+  "#ff8c00", "#ffcc00", "#78c850",
+  "#008f54", "#00bcd4", "#2878d0",
+  "#7040aa", "#ed65a3", "#92512e",
+  "#999999", "#ffc0a0", "#ffebc2",
+  "#a2d6ff"
+];
+
+let current = 0;
+let score = 0;
+let color = "#000000";
+let tool = "brush";
+let drawing = false;
+let completed = false;
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function setupCanvas() {
+  const old = document.createElement("canvas");
+  old.width = canvas.width;
+  old.height = canvas.height;
+  old.getContext("2d").drawImage(canvas,0,0);
+
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  if(old.width && old.height) {
+    ctx.drawImage(old,0,0,old.width,old.height,
+      0,0,rect.width,rect.height);
+  }
+
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+}
+
+window.addEventListener("load", () => {
+  setupCanvas();
+  createColors();
+  updateAnimal();
+});
+
+window.addEventListener("resize", setupCanvas);
+
+function createColors() {
+  const container = document.getElementById("colors");
+
+  palette.forEach(c => {
+    const button = document.createElement("button");
+    button.className = "color";
+    button.style.background = c;
+
+    if(c === color) button.classList.add("active");
+
+    button.onclick = () => {
+      color = c;
+      tool = "brush";
+      document.getElementById("brush").classList.add("active");
+      document.getElementById("eraser").classList.remove("active");
+
+      document.querySelectorAll(".color").forEach(b =>
+        b.classList.remove("active")
+      );
+
+      button.classList.add("active");
+    };
+
+    container.appendChild(button);
+  });
+}
+
+function setTool(selected) {
+  tool = selected;
+
+  document.getElementById("brush").classList.toggle(
+    "active", selected === "brush"
+  );
+
+  document.getElementById("eraser").classList.toggle(
+    "active", selected === "eraser"
+  );
+}
+
+function position(e) {
+  const rect = canvas.getBoundingClientRect();
+
+  return {
+    x: e.clientX - rect.left,
+    y: e.clientY - rect.top
+  };
+}
+
+canvas.addEventListener("pointerdown", e => {
+  if(completed) return;
+
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+
+  drawing = true;
+
+  const p = position(e);
+
+  ctx.beginPath();
+  ctx.moveTo(p.x,p.y);
+
+  ctx.lineWidth = document.getElementById("brushSize").value;
+  ctx.strokeStyle = tool === "eraser" ? "#ffffff" : color;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  ctx.lineTo(p.x + 0.1,p.y + 0.1);
+  ctx.stroke();
+});
+
+canvas.addEventListener("pointermove", e => {
+  if(!drawing || completed) return;
+
+  e.preventDefault();
+
+  const p = position(e);
+
+  ctx.lineWidth = document.getElementById("brushSize").value;
+  ctx.strokeStyle = tool === "eraser" ? "#ffffff" : color;
+
+  ctx.lineTo(p.x,p.y);
+  ctx.stroke();
+});
+
+function stopDrawing() {
+  drawing = false;
+}
+
+canvas.addEventListener("pointerup", stopDrawing);
+canvas.addEventListener("pointercancel", stopDrawing);
+canvas.addEventListener("lostpointercapture", stopDrawing);
+
+function clearCanvas() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+function updateAnimal() {
+  completed = false;
+
+  const animal = animals[current];
+
+  document.getElementById("animalName").textContent =
+    "DRAW A " + animal.name + "!";
+
+  document.getElementById("translation").textContent =
+    animal.pt;
+
+  document.getElementById("progress").textContent =
+    "Animal " + (current + 1) + " of " + animals.length;
+
+  document.getElementById("stars").textContent = score;
+
+  document.getElementById("message").style.display = "none";
+
+  clearCanvas();
+
+  speak();
+}
+
+function speak() {
+  if(!("speechSynthesis" in window)) {
+    alert("Audio is not supported in this browser.");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const text = new SpeechSynthesisUtterance(
+    "Draw a " + animals[current].name.toLowerCase()
+  );
+
+  text.lang = "en-US";
+  text.rate = 0.85;
+
+  window.speechSynthesis.speak(text);
+}
+
+function finishDrawing() {
+  if(completed) return;
+
+  completed = true;
+  score++;
+
+  document.getElementById("stars").textContent = score;
+
+  const message = document.getElementById("message");
+
+  message.style.display = "block";
+  message.innerHTML =
+    "🎉 EXCELLENT! GREAT JOB! ⭐<br>" +
+    animals[current].name + " completed!";
+
+  setTimeout(() => {
+    current++;
+
+    if(current < animals.length) {
+      updateAnimal();
+    } else {
+      document.getElementById("game").style.display = "none";
+      document.getElementById("finalScreen").style.display = "block";
+      document.getElementById("finalStars").textContent =
+        "You earned " + score + " stars!";
+    }
+
+  }, 1800);
+}
+
+function restartGame() {
+  current = 0;
+  score = 0;
+
+  document.getElementById("game").style.display = "block";
+  document.getElementById("finalScreen").style.display = "none";
+
+  updateAnimal();
+}
+
+</script>
+
+</body>
+</html>
